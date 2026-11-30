@@ -13,7 +13,11 @@ export const useTransactions = () => {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
       try {
-        setTransactions(JSON.parse(saved));
+        const parsed: Transaction[] = JSON.parse(saved);
+        // Filter out any future-dated transactions (e.g. leftover test/dummy data)
+        const today = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD local
+        const clean = parsed.filter((t) => t.date <= today);
+        setTransactions(clean);
       } catch (e) {
         console.error('Failed to parse transactions', e);
       }

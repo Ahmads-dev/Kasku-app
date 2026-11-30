@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { CATEGORIES } from '@/constants/categories';
 import { Transaction, TransactionType, CategoryId } from '@/types';
@@ -25,7 +26,7 @@ export const TransactionModal = ({
   const [type, setType] = useState<TransactionType>('expense');
   const [amount, setAmount] = useState<string>('');
   const [category, setCategory] = useState<CategoryId>('makan');
-  const [date, setDate] = useState<string>(new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState<string>(new Date().toLocaleDateString('en-CA'));
   const [note, setNote] = useState<string>('');
 
   useEffect(() => {
@@ -39,21 +40,26 @@ export const TransactionModal = ({
       setType('expense');
       setAmount('');
       setCategory('makan');
-      setDate(new Date().toISOString().split('T')[0]);
+      setDate(new Date().toLocaleDateString('en-CA'));
       setNote('');
     }
   }, [editingTransaction, isOpen]);
 
-  if (!isOpen) return null;
+  if (!isOpen || typeof document === 'undefined') return null;
 
   const filteredCategories = CATEGORIES.filter(
     (c) => c.type === type || c.type === 'both'
   );
 
+  const today = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD in local time
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const numAmount = parseFloat(amount.replace(/[^0-9]/g, ''));
     if (isNaN(numAmount) || numAmount <= 0) return;
+
+    // Block future-dated transactions
+    if (date > today) return;
 
     onSave({
       type,
@@ -75,16 +81,16 @@ export const TransactionModal = ({
     setAmount(formatted);
   };
 
-  return (
-    <div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/50 backdrop-blur-sm">
-      <div className="w-full max-w-md animate-slide-up rounded-t-[32px] bg-white p-6 shadow-2xl">
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-end justify-center bg-slate-900/35 backdrop-blur-sm">
+      <div className="liquid-glass-card max-h-[92vh] w-full max-w-md animate-slide-up overflow-y-auto rounded-t-[32px] p-6 pb-8 !bg-white/85">
         <div className="mb-6 flex items-center justify-between">
-          <h2 className="text-xl font-bold">
+          <h2 className="text-xl font-bold text-slate-900">
             {editingTransaction ? 'Ubah Transaksi' : 'Tambah Transaksi'}
           </h2>
           <button
             onClick={onClose}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-500"
+            className="liquid-glass-button flex h-10 w-10 items-center justify-center rounded-full text-slate-600 transition-transform active:scale-95"
           >
             <X size={20} />
           </button>
@@ -92,14 +98,14 @@ export const TransactionModal = ({
 
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Type Toggle */}
-          <div className="flex rounded-2xl bg-slate-100 p-1">
+          <div className="flex rounded-2xl border border-white/80 bg-slate-200/50 p-1 backdrop-blur-md">
             <button
               type="button"
               onClick={() => setType('expense')}
               className={clsx(
                 'flex-1 rounded-xl py-2.5 text-sm font-semibold transition-all',
                 type === 'expense'
-                  ? 'bg-white text-rose-600 shadow-sm'
+                  ? 'liquid-glass-button text-rose-600'
                   : 'text-slate-500'
               )}
             >
@@ -111,7 +117,7 @@ export const TransactionModal = ({
               className={clsx(
                 'flex-1 rounded-xl py-2.5 text-sm font-semibold transition-all',
                 type === 'income'
-                  ? 'bg-white text-emerald-600 shadow-sm'
+                  ? 'liquid-glass-button text-emerald-600'
                   : 'text-slate-500'
               )}
             >
@@ -121,7 +127,7 @@ export const TransactionModal = ({
 
           {/* Amount Input */}
           <div className="space-y-2">
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-400">
+            <label className="text-xs font-bold uppercase tracking-wider text-slate-500">
               Nominal
             </label>
             <div className="relative">
@@ -134,7 +140,7 @@ export const TransactionModal = ({
                 value={amount}
                 onChange={handleAmountChange}
                 placeholder="0"
-                className="w-full border-b-2 border-slate-100 py-2 pl-10 text-3xl font-bold tabular-nums outline-none focus:border-slate-900"
+                className="w-full border-b-2 border-slate-200/70 bg-transparent py-2 pl-10 text-3xl font-bold tabular-nums outline-none focus:border-slate-900"
                 required
               />
             </div>
@@ -142,7 +148,7 @@ export const TransactionModal = ({
 
           {/* Category Grid */}
           <div className="space-y-3">
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-400">
+            <label className="text-xs font-bold uppercase tracking-wider text-slate-500">
               Kategori
             </label>
             <div className="grid grid-cols-4 gap-3">
@@ -157,13 +163,13 @@ export const TransactionModal = ({
                     className={clsx(
                       'flex h-14 w-14 items-center justify-center rounded-2xl transition-all',
                       category === cat.id
-                        ? 'bg-slate-900 text-white scale-110'
-                        : 'bg-slate-50 text-slate-400'
+                        ? 'scale-110 bg-slate-900 text-white shadow-md'
+                        : 'border border-white/80 bg-white/60 text-slate-500'
                     )}
                   >
                     <Icon name={cat.icon} size={24} />
                   </div>
-                  <span className="text-[10px] font-medium text-slate-500">
+                  <span className="text-[10px] font-medium text-slate-600">
                     {cat.name}
                   </span>
                 </button>
@@ -174,18 +180,19 @@ export const TransactionModal = ({
           {/* Date & Note */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-400">
+              <label className="text-xs font-bold uppercase tracking-wider text-slate-500">
                 Tanggal
               </label>
               <input
                 type="date"
                 value={date}
+                max={today}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full rounded-xl border border-slate-100 bg-slate-50 px-4 py-2.5 text-sm font-medium outline-none focus:border-slate-900"
+                className="w-full rounded-xl border border-white/80 bg-white/70 px-4 py-2.5 text-sm font-medium outline-none focus:border-slate-900"
               />
             </div>
             <div className="space-y-2">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-400">
+              <label className="text-xs font-bold uppercase tracking-wider text-slate-500">
                 Catatan
               </label>
               <input
@@ -193,7 +200,7 @@ export const TransactionModal = ({
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="Mis: Makan siang"
-                className="w-full rounded-xl border border-slate-100 bg-slate-50 px-4 py-2.5 text-sm font-medium outline-none focus:border-slate-900"
+                className="w-full rounded-xl border border-white/80 bg-white/70 px-4 py-2.5 text-sm font-medium outline-none focus:border-slate-900"
               />
             </div>
           </div>
@@ -217,6 +224,7 @@ export const TransactionModal = ({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
