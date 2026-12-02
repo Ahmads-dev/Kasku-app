@@ -30,8 +30,23 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id">
-      <body className={`${inter.className} min-h-screen bg-[#F4F7FB] text-slate-900 antialiased`}>
+    <html lang="id" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                try {
+                  var t = localStorage.getItem('kasku_theme');
+                  var dark = t === 'dark' || ((!t || t === 'system') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                  if (dark) document.documentElement.classList.add('dark');
+                } catch (e) {}
+              })();
+            `,
+          }}
+        />
+      </head>
+      <body className={`${inter.className} min-h-screen bg-[var(--bg-page)] text-[var(--text-primary)] antialiased transition-colors duration-300`}>
         {/* Static Liquid Glass Ambient Background */}
         <div
           aria-hidden="true"
@@ -39,24 +54,15 @@ export default function RootLayout({
         >
           <div
             className="absolute -left-24 -top-24 h-96 w-96 rounded-full opacity-70 blur-3xl"
-            style={{
-              background:
-                'radial-gradient(circle, rgba(147, 197, 253, 0.45) 0%, rgba(196, 181, 253, 0.15) 60%, transparent 100%)',
-            }}
+            style={{ background: 'var(--glow-1)' }}
           />
           <div
             className="absolute -right-24 top-1/4 h-[26rem] w-[26rem] rounded-full opacity-70 blur-3xl"
-            style={{
-              background:
-                'radial-gradient(circle, rgba(196, 181, 253, 0.45) 0%, rgba(165, 180, 252, 0.18) 60%, transparent 100%)',
-            }}
+            style={{ background: 'var(--glow-2)' }}
           />
           <div
             className="absolute -bottom-24 left-1/4 h-80 w-80 rounded-full opacity-60 blur-3xl"
-            style={{
-              background:
-                'radial-gradient(circle, rgba(186, 230, 253, 0.45) 0%, rgba(221, 214, 254, 0.15) 60%, transparent 100%)',
-            }}
+            style={{ background: 'var(--glow-3)' }}
           />
         </div>
 

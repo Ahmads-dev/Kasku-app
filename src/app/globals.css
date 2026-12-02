@@ -1,7 +1,56 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: var(--font-inter);
+}
+
+:root {
+  --bg-page: #F4F7FB;
+  --text-primary: #0F172A;
+  --text-secondary: #64748B;
+
+  --glass-card-bg: rgba(255, 255, 255, 0.68);
+  --glass-card-border: rgba(255, 255, 255, 0.85);
+  --glass-card-shadow: 0 8px 32px rgba(15, 23, 42, 0.06);
+  --glass-card-highlight: rgba(255, 255, 255, 0.9);
+
+  --glass-btn-bg: rgba(255, 255, 255, 0.85);
+  --glass-btn-border: rgba(255, 255, 255, 0.95);
+  --glass-btn-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+  --glass-btn-highlight: rgba(255, 255, 255, 1);
+
+  --glass-header-bg: rgba(244, 247, 251, 0.75);
+  --glass-modal-bg: rgba(255, 255, 255, 0.88);
+
+  --glow-1: radial-gradient(circle, rgba(147, 197, 253, 0.45) 0%, rgba(196, 181, 253, 0.15) 60%, transparent 100%);
+  --glow-2: radial-gradient(circle, rgba(196, 181, 253, 0.45) 0%, rgba(165, 180, 252, 0.18) 60%, transparent 100%);
+  --glow-3: radial-gradient(circle, rgba(186, 230, 253, 0.45) 0%, rgba(221, 214, 254, 0.15) 60%, transparent 100%);
+}
+
+.dark {
+  color-scheme: dark;
+  --bg-page: #070B14;
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+
+  --glass-card-bg: rgba(22, 30, 49, 0.65);
+  --glass-card-border: rgba(255, 255, 255, 0.12);
+  --glass-card-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+  --glass-card-highlight: rgba(255, 255, 255, 0.15);
+
+  --glass-btn-bg: rgba(30, 41, 59, 0.78);
+  --glass-btn-border: rgba(255, 255, 255, 0.14);
+  --glass-btn-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --glass-btn-highlight: rgba(255, 255, 255, 0.16);
+
+  --glass-header-bg: rgba(7, 11, 20, 0.75);
+  --glass-modal-bg: rgba(15, 23, 42, 0.9);
+
+  --glow-1: radial-gradient(circle, rgba(30, 58, 138, 0.45) 0%, rgba(49, 46, 129, 0.2) 60%, transparent 100%);
+  --glow-2: radial-gradient(circle, rgba(49, 46, 129, 0.42) 0%, rgba(30, 64, 175, 0.18) 60%, transparent 100%);
+  --glow-3: radial-gradient(circle, rgba(15, 23, 42, 0.55) 0%, rgba(30, 58, 138, 0.2) 60%, transparent 100%);
 }
 
 @layer base {
@@ -18,13 +67,13 @@
 
 @layer components {
   .liquid-glass-card {
-    background: rgba(255, 255, 255, 0.68);
+    background: var(--glass-card-bg);
     -webkit-backdrop-filter: blur(16px) saturate(180%);
     backdrop-filter: blur(16px) saturate(180%);
-    border: 1px solid rgba(255, 255, 255, 0.85);
+    border: 1px solid var(--glass-card-border);
     box-shadow:
-      0 8px 32px rgba(15, 23, 42, 0.06),
-      inset 0 1px 1px rgba(255, 255, 255, 0.9);
+      var(--glass-card-shadow),
+      inset 0 1px 1px var(--glass-card-highlight);
   }
 
   .liquid-glass-dark {
@@ -56,33 +105,33 @@
   }
 
   .liquid-glass-button {
-    background: rgba(255, 255, 255, 0.85);
+    background: var(--glass-btn-bg);
     -webkit-backdrop-filter: blur(12px) saturate(180%);
     backdrop-filter: blur(12px) saturate(180%);
-    border: 1px solid rgba(255, 255, 255, 0.95);
+    border: 1px solid var(--glass-btn-border);
     box-shadow:
-      0 4px 16px rgba(15, 23, 42, 0.08),
-      inset 0 1px 1px rgba(255, 255, 255, 1);
+      var(--glass-btn-shadow),
+      inset 0 1px 1px var(--glass-btn-highlight);
   }
 
   .btn {
     @apply flex items-center justify-center rounded-xl px-4 py-3 font-semibold transition-all active:scale-95 disabled:opacity-50;
   }
   .btn-primary {
-    @apply bg-slate-900 text-white hover:bg-slate-800;
+    @apply bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-50 dark:text-slate-900 dark:hover:bg-slate-200;
   }
   .btn-secondary {
-    @apply bg-white/70 text-slate-900 border border-white/80 hover:bg-white/90;
+    @apply bg-white/70 text-slate-900 border border-white/80 hover:bg-white/90 dark:bg-slate-800/70 dark:text-slate-100 dark:border-white/15 dark:hover:bg-slate-800;
   }
   .card {
     @apply rounded-2xl p-4;
-    background: rgba(255, 255, 255, 0.68);
+    background: var(--glass-card-bg);
     -webkit-backdrop-filter: blur(16px) saturate(180%);
     backdrop-filter: blur(16px) saturate(180%);
-    border: 1px solid rgba(255, 255, 255, 0.85);
+    border: 1px solid var(--glass-card-border);
     box-shadow:
-      0 8px 32px rgba(15, 23, 42, 0.06),
-      inset 0 1px 1px rgba(255, 255, 255, 0.9);
+      var(--glass-card-shadow),
+      inset 0 1px 1px var(--glass-card-highlight);
   }
 }
 

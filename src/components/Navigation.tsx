@@ -39,8 +39,8 @@ export const Navigation = () => {
                 className={clsx(
                   'relative z-10 flex flex-col items-center justify-center gap-0.5 rounded-full py-1.5 transition-[transform,color] duration-200 active:scale-90',
                   isActive
-                    ? 'text-slate-900'
-                    : 'text-slate-500 hover:text-slate-800'
+                    ? 'text-slate-900 dark:text-slate-50'
+                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
                 )}
               >
                 <Icon

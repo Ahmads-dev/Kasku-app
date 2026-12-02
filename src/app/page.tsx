@@ -2,12 +2,13 @@
 
 import { useState } from 'react';
 import { useTransactions } from '@/hooks/useTransactions';
+import { useCurrency } from '@/hooks/useCurrency';
 import { TransactionModal } from '@/components/TransactionModal';
-import { formatCurrency, getMonthYear, formatDate } from '@/lib/utils';
+import { getMonthYear, formatDate } from '@/lib/utils';
 import { CATEGORIES } from '@/constants/categories';
 import { Icon } from '@/components/ui/Icon';
 import { Transaction } from '@/types';
-import { ChevronLeft, ChevronRight, Plus, Search, Filter } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, Search } from 'lucide-react';
 import { clsx } from 'clsx';
 
 export default function Dashboard() {
@@ -18,6 +19,8 @@ export default function Dashboard() {
     deleteTransaction,
     isMounted,
   } = useTransactions();
+
+  const { fmt } = useCurrency();
 
   const [currentDate, setCurrentDate] = useState(new Date());
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -96,14 +99,14 @@ export default function Dashboard() {
   return (
     <main className="pb-28">
       {/* Header & Month Filter */}
-      <header className="sticky top-0 z-40 bg-[#F4F7FB]/75 p-6 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 bg-[var(--glass-header-bg)] p-6 backdrop-blur-xl">
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-black tracking-tight text-slate-900">KasKu</h1>
+          <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-slate-50">KasKu</h1>
           <div className="liquid-glass-button flex items-center gap-2 rounded-2xl p-1">
-            <button onClick={() => changeMonth(-1)} className="rounded-xl p-1 text-slate-600 transition-colors hover:bg-white/80 hover:text-slate-900">
+            <button onClick={() => changeMonth(-1)} className="rounded-xl p-1 text-slate-600 transition-colors hover:bg-white/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white">
               <ChevronLeft size={20} />
             </button>
-            <span className="min-w-[100px] text-center text-sm font-bold text-slate-900">
+            <span className="min-w-[100px] text-center text-sm font-bold text-slate-900 dark:text-slate-50">
               {getMonthYear(currentDate)}
             </span>
             <button
@@ -113,7 +116,7 @@ export default function Dashboard() {
                 'rounded-xl p-1 transition-colors',
                 isCurrentMonth
                   ? 'pointer-events-none cursor-default opacity-30'
-                  : 'text-slate-600 hover:bg-white/80 hover:text-slate-900'
+                  : 'text-slate-600 hover:bg-white/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white'
               )}
             >
               <ChevronRight size={20} />
@@ -129,9 +132,7 @@ export default function Dashboard() {
             <div>
               <p className="text-xs font-medium text-slate-300/80">Saldo Bulan Ini</p>
               <h2 className="mt-1 text-3xl font-black tabular-nums">
-                {monthlyBalance < 0
-                  ? `-${formatCurrency(Math.abs(monthlyBalance))}`
-                  : formatCurrency(monthlyBalance)}
+                {fmt(monthlyBalance)}
               </h2>
             </div>
             <button
@@ -141,7 +142,7 @@ export default function Dashboard() {
                 setIsModalOpen(true);
               }}
               aria-label="Tambah Transaksi"
-              className="liquid-glass-button flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-slate-900 transition-transform hover:scale-105 active:scale-95"
+              className="liquid-glass-button flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-slate-900 transition-transform hover:scale-105 active:scale-95 dark:text-slate-50"
             >
               <Plus size={22} strokeWidth={2.5} />
             </button>
@@ -149,11 +150,11 @@ export default function Dashboard() {
           <div className="relative z-10 mt-6 grid grid-cols-2 gap-4 border-t border-white/15 pt-4">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-wider text-slate-300/70">Pemasukan</p>
-              <p className="font-bold text-emerald-400 tabular-nums">+{formatCurrency(monthlyIncome)}</p>
+              <p className="font-bold text-emerald-400 tabular-nums">+{fmt(monthlyIncome)}</p>
             </div>
             <div>
               <p className="text-[10px] font-bold uppercase tracking-wider text-slate-300/70">Pengeluaran</p>
-              <p className="font-bold text-rose-400 tabular-nums">-{formatCurrency(monthlyExpense)}</p>
+              <p className="font-bold text-rose-400 tabular-nums">-{fmt(monthlyExpense)}</p>
             </div>
           </div>
         </div>
@@ -161,13 +162,13 @@ export default function Dashboard() {
         {/* Search & Filter */}
         <div className="space-y-4">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2 text-slate-400" size={18} />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2 text-slate-400 dark:text-slate-500" size={18} />
             <input
               type="text"
               placeholder="Cari transaksi..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="liquid-glass-card w-full rounded-2xl py-3 pl-10 pr-4 text-sm font-medium text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-slate-900/10"
+              className="liquid-glass-card w-full rounded-2xl py-3 pl-10 pr-4 text-sm font-medium text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-slate-900/10 dark:text-slate-50 dark:placeholder:text-slate-500 dark:focus:ring-white/15"
             />
           </div>
           <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
@@ -182,8 +183,8 @@ export default function Dashboard() {
                 className={clsx(
                   'whitespace-nowrap rounded-full px-5 py-2 text-xs font-bold transition-all',
                   filterType === f.id
-                    ? 'liquid-glass-button text-slate-900'
-                    : 'liquid-glass-card text-slate-500 hover:text-slate-800'
+                    ? 'liquid-glass-button text-slate-900 dark:text-slate-50'
+                    : 'liquid-glass-card text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
                 )}
               >
                 {f.label}
@@ -196,15 +197,15 @@ export default function Dashboard() {
         <div className="space-y-6">
           {sortedDates.length === 0 ? (
             <div className="liquid-glass-card flex flex-col items-center justify-center rounded-3xl py-12 text-center">
-              <div className="mb-4 rounded-full bg-white/70 p-4">
-                <Search size={32} className="text-slate-300" />
+              <div className="mb-4 rounded-full bg-white/70 p-4 dark:bg-white/10">
+                <Search size={32} className="text-slate-300 dark:text-slate-500" />
               </div>
-              <p className="font-bold text-slate-500">Belum ada transaksi bulan ini</p>
+              <p className="font-bold text-slate-500 dark:text-slate-400">Belum ada transaksi bulan ini</p>
             </div>
           ) : (
             sortedDates.map((date) => (
               <div key={date} className="space-y-3">
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   {date === today.toLocaleDateString('en-CA') ? 'Hari Ini' : formatDate(date)}
                 </p>
                 <div className="space-y-3">
@@ -216,20 +217,20 @@ export default function Dashboard() {
                         onClick={() => handleEditClick(t)}
                         className="liquid-glass-card flex w-full items-center gap-4 rounded-2xl p-3.5 transition-transform active:scale-[0.98]"
                       >
-                        <div className={clsx('flex h-12 w-12 shrink-0 items-center justify-center rounded-xl', category?.color || 'bg-slate-100 text-slate-500')}>
+                        <div className={clsx('flex h-12 w-12 shrink-0 items-center justify-center rounded-xl', category?.color || 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400')}>
                           <Icon name={category?.icon || 'HelpCircle'} size={20} />
                         </div>
                         <div className="flex flex-1 flex-col items-start overflow-hidden">
-                          <span className="w-full truncate text-left text-sm font-bold text-slate-900">
+                          <span className="w-full truncate text-left text-sm font-bold text-slate-900 dark:text-slate-50">
                             {t.note || category?.name}
                           </span>
-                          <span className="text-[10px] font-medium text-slate-500">
+                          <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
                             {category?.name}
                           </span>
                         </div>
                         <div className="text-right">
-                          <span className={clsx('text-sm font-black tabular-nums', t.type === 'income' ? 'text-emerald-600' : 'text-slate-900')}>
-                            {t.type === 'income' ? '+' : '-'}{formatCurrency(t.amount).replace('Rp', '').trim()}
+                          <span className={clsx('text-sm font-black tabular-nums', t.type === 'income' ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-slate-50')}>
+                            {t.type === 'income' ? '+' : '-'}{fmt(t.amount)}
                           </span>
                         </div>
                       </button>

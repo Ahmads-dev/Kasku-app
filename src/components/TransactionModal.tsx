@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { CATEGORIES } from '@/constants/categories';
 import { Transaction, TransactionType, CategoryId } from '@/types';
+import { useCurrency } from '@/hooks/useCurrency';
 import { Icon } from './ui/Icon';
 import { clsx } from 'clsx';
 
@@ -29,10 +30,17 @@ export const TransactionModal = ({
   const [date, setDate] = useState<string>(new Date().toLocaleDateString('en-CA'));
   const [note, setNote] = useState<string>('');
 
+  const { symbol, currencyOption } = useCurrency();
+  const hasDecimals = currencyOption.fractionDigits > 0;
+
   useEffect(() => {
     if (editingTransaction) {
       setType(editingTransaction.type);
-      setAmount(editingTransaction.amount.toString());
+      const formatted = new Intl.NumberFormat(currencyOption.locale, {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: currencyOption.fractionDigits,
+      }).format(editingTransaction.amount);
+      setAmount(formatted);
       setCategory(editingTransaction.category);
       setDate(editingTransaction.date);
       setNote(editingTransaction.note);
@@ -43,7 +51,7 @@ export const TransactionModal = ({
       setDate(new Date().toLocaleDateString('en-CA'));
       setNote('');
     }
-  }, [editingTransaction, isOpen]);
+  }, [editingTransaction, isOpen, currencyOption.locale, currencyOption.fractionDigits]);
 
   if (!isOpen || typeof document === 'undefined') return null;
 
@@ -55,7 +63,9 @@ export const TransactionModal = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const numAmount = parseFloat(amount.replace(/[^0-9]/g, ''));
+    const numAmount = hasDecimals
+      ? parseFloat(amount.replace(/,/g, ''))
+      : parseFloat(amount.replace(/[^0-9]/g, ''));
     if (isNaN(numAmount) || numAmount <= 0) return;
 
     // Block future-dated transactions
@@ -72,25 +82,49 @@ export const TransactionModal = ({
   };
 
   const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value.replace(/[^0-9]/g, '');
-    if (value === '') {
+    const raw = e.target.value;
+    if (!hasDecimals) {
+      const value = raw.replace(/[^0-9]/g, '');
+      if (value === '') {
+        setAmount('');
+        return;
+      }
+      const formatted = new Intl.NumberFormat(currencyOption.locale).format(parseInt(value, 10));
+      setAmount(formatted);
+      return;
+    }
+
+    // For 2-decimal currencies (en-US grouping with '.' decimal separator)
+    const cleaned = raw.replace(/[^0-9.]/g, '');
+    if (cleaned === '') {
       setAmount('');
       return;
     }
-    const formatted = new Intl.NumberFormat('id-ID').format(parseInt(value));
-    setAmount(formatted);
+    const dotIndex = cleaned.indexOf('.');
+    const intRaw = dotIndex === -1 ? cleaned : cleaned.slice(0, dotIndex);
+    const decRaw =
+      dotIndex === -1
+        ? ''
+        : cleaned.slice(dotIndex + 1).replace(/\./g, '').slice(0, currencyOption.fractionDigits);
+
+    const formattedInt =
+      intRaw === ''
+        ? '0'
+        : new Intl.NumberFormat('en-US').format(parseInt(intRaw, 10));
+
+    setAmount(dotIndex === -1 ? formattedInt : `${formattedInt}.${decRaw}`);
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-end justify-center bg-slate-900/35 backdrop-blur-sm">
-      <div className="liquid-glass-card max-h-[92vh] w-full max-w-md animate-slide-up overflow-y-auto rounded-t-[32px] p-6 pb-8 !bg-white/85">
+    <div className="fixed inset-0 z-[100] flex items-end justify-center bg-slate-900/35 backdrop-blur-sm dark:bg-black/60">
+      <div className="liquid-glass-card max-h-[92vh] w-full max-w-md animate-slide-up overflow-y-auto rounded-t-[32px] !bg-[var(--glass-modal-bg)] p-6 pb-8">
         <div className="mb-6 flex items-center justify-between">
-          <h2 className="text-xl font-bold text-slate-900">
+          <h2 className="text-xl font-bold text-slate-900 dark:text-slate-50">
             {editingTransaction ? 'Ubah Transaksi' : 'Tambah Transaksi'}
           </h2>
           <button
             onClick={onClose}
-            className="liquid-glass-button flex h-10 w-10 items-center justify-center rounded-full text-slate-600 transition-transform active:scale-95"
+            className="liquid-glass-button flex h-10 w-10 items-center justify-center rounded-full text-slate-600 transition-transform active:scale-95 dark:text-slate-300"
           >
             <X size={20} />
           </button>
@@ -98,15 +132,15 @@ export const TransactionModal = ({
 
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Type Toggle */}
-          <div className="flex rounded-2xl border border-white/80 bg-slate-200/50 p-1 backdrop-blur-md">
+          <div className="flex rounded-2xl border border-white/80 bg-slate-200/50 p-1 backdrop-blur-md dark:border-white/10 dark:bg-slate-800/60">
             <button
               type="button"
               onClick={() => setType('expense')}
               className={clsx(
                 'flex-1 rounded-xl py-2.5 text-sm font-semibold transition-all',
                 type === 'expense'
-                  ? 'liquid-glass-button text-rose-600'
-                  : 'text-slate-500'
+                  ? 'liquid-glass-button text-rose-600 dark:text-rose-400'
+                  : 'text-slate-500 dark:text-slate-400'
               )}
             >
               Pengeluaran
@@ -117,8 +151,8 @@ export const TransactionModal = ({
               className={clsx(
                 'flex-1 rounded-xl py-2.5 text-sm font-semibold transition-all',
                 type === 'income'
-                  ? 'liquid-glass-button text-emerald-600'
-                  : 'text-slate-500'
+                  ? 'liquid-glass-button text-emerald-600 dark:text-emerald-400'
+                  : 'text-slate-500 dark:text-slate-400'
               )}
             >
               Pemasukan
@@ -127,20 +161,20 @@ export const TransactionModal = ({
 
           {/* Amount Input */}
           <div className="space-y-2">
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-500">
+            <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Nominal
             </label>
-            <div className="relative">
-              <span className="absolute left-0 top-1/2 -translate-y-1/2 text-2xl font-bold text-slate-400">
-                Rp
+            <div className="flex items-center border-b-2 border-slate-200/70 focus-within:border-slate-900 dark:border-white/15 dark:focus-within:border-white">
+              <span className="mr-2 shrink-0 text-2xl font-bold text-slate-400 dark:text-slate-500">
+                {symbol}
               </span>
               <input
                 type="text"
-                inputMode="numeric"
+                inputMode={hasDecimals ? 'decimal' : 'numeric'}
                 value={amount}
                 onChange={handleAmountChange}
-                placeholder="0"
-                className="w-full border-b-2 border-slate-200/70 bg-transparent py-2 pl-10 text-3xl font-bold tabular-nums outline-none focus:border-slate-900"
+                placeholder={hasDecimals ? '0.00' : '0'}
+                className="w-full bg-transparent py-2 text-3xl font-bold text-slate-900 tabular-nums outline-none placeholder:text-slate-400 dark:text-slate-50 dark:placeholder:text-slate-600"
                 required
               />
             </div>
@@ -148,7 +182,7 @@ export const TransactionModal = ({
 
           {/* Category Grid */}
           <div className="space-y-3">
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-500">
+            <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Kategori
             </label>
             <div className="grid grid-cols-4 gap-3">
@@ -163,13 +197,13 @@ export const TransactionModal = ({
                     className={clsx(
                       'flex h-14 w-14 items-center justify-center rounded-2xl transition-all',
                       category === cat.id
-                        ? 'scale-110 bg-slate-900 text-white shadow-md'
-                        : 'border border-white/80 bg-white/60 text-slate-500'
+                        ? 'scale-110 bg-slate-900 text-white shadow-md dark:bg-slate-50 dark:text-slate-900'
+                        : 'border border-white/80 bg-white/60 text-slate-500 dark:border-white/10 dark:bg-slate-800/60 dark:text-slate-400'
                     )}
                   >
                     <Icon name={cat.icon} size={24} />
                   </div>
-                  <span className="text-[10px] font-medium text-slate-600">
+                  <span className="text-[10px] font-medium text-slate-600 dark:text-slate-300">
                     {cat.name}
                   </span>
                 </button>
@@ -180,7 +214,7 @@ export const TransactionModal = ({
           {/* Date & Note */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Tanggal
               </label>
               <input
@@ -188,11 +222,11 @@ export const TransactionModal = ({
                 value={date}
                 max={today}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full rounded-xl border border-white/80 bg-white/70 px-4 py-2.5 text-sm font-medium outline-none focus:border-slate-900"
+                className="w-full rounded-xl border border-white/80 bg-white/70 px-4 py-2.5 text-sm font-medium text-slate-900 outline-none focus:border-slate-900 dark:border-white/15 dark:bg-slate-800/70 dark:text-slate-50 dark:focus:border-white"
               />
             </div>
             <div className="space-y-2">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Catatan
               </label>
               <input
@@ -200,7 +234,7 @@ export const TransactionModal = ({
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="Mis: Makan siang"
-                className="w-full rounded-xl border border-white/80 bg-white/70 px-4 py-2.5 text-sm font-medium outline-none focus:border-slate-900"
+                className="w-full rounded-xl border border-white/80 bg-white/70 px-4 py-2.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 outline-none focus:border-slate-900 dark:border-white/15 dark:bg-slate-800/70 dark:text-slate-50 dark:placeholder:text-slate-500 dark:focus:border-white"
               />
             </div>
           </div>
@@ -213,7 +247,7 @@ export const TransactionModal = ({
                   onDelete(editingTransaction.id);
                   onClose();
                 }}
-                className="btn btn-secondary text-rose-600"
+                className="btn btn-secondary text-rose-600 dark:text-rose-400"
               >
                 Hapus
               </button>

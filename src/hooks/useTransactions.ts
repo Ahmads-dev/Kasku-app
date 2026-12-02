@@ -58,6 +58,16 @@ export const useTransactions = () => {
     setTransactions(data);
   };
 
+  const mergeTransactions = (items: Omit<Transaction, 'id' | 'createdAt'>[]) => {
+    const baseTime = Date.now();
+    const mapped: Transaction[] = items.map((item, idx) => ({
+      ...item,
+      id: `${Math.random().toString(36).substring(2, 9)}${idx}`,
+      createdAt: baseTime + idx,
+    }));
+    setTransactions((prev) => [...mapped, ...prev]);
+  };
+
   return {
     transactions,
     addTransaction,
@@ -65,6 +75,7 @@ export const useTransactions = () => {
     deleteTransaction,
     resetData,
     importData,
+    mergeTransactions,
     isMounted,
   };
 };
