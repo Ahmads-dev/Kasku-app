@@ -1,13 +1,14 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { X } from 'lucide-react';
+import { Camera, LoaderCircle, X } from 'lucide-react';
 import { CATEGORIES } from '@/constants/categories';
 import { Transaction, TransactionType, CategoryId } from '@/types';
 import { useCurrency } from '@/hooks/useCurrency';
 import { Icon } from './ui/Icon';
 import { clsx } from 'clsx';
+import { compressImage } from '@/utils/compressImage';
 
 interface TransactionModalProps {
   isOpen: boolean;
@@ -29,6 +30,10 @@ export const TransactionModal = ({
   const [category, setCategory] = useState<CategoryId>('makan');
   const [date, setDate] = useState<string>(new Date().toLocaleDateString('en-CA'));
   const [note, setNote] = useState<string>('');
+  const [isScanning, setIsScanning] = useState(false);
+  const [scanError, setScanError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const scanControllerRef = useRef<AbortController | null>(null);
 
   const { symbol, currencyOption } = useCurrency();
   const hasDecimals = currencyOption.fractionDigits > 0;
@@ -51,7 +56,16 @@ export const TransactionModal = ({
       setDate(new Date().toLocaleDateString('en-CA'));
       setNote('');
     }
+    setScanError(null);
+    setIsScanning(false);
   }, [editingTransaction, isOpen, currencyOption.locale, currencyOption.fractionDigits]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      scanControllerRef.current?.abort();
+      scanControllerRef.current = null;
+    }
+  }, [isOpen]);
 
   if (!isOpen || typeof document === 'undefined') return null;
 
@@ -115,6 +129,101 @@ export const TransactionModal = ({
     setAmount(dotIndex === -1 ? formattedInt : `${formattedInt}.${decRaw}`);
   };
 
+  const handleReceiptSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      setScanError('Pilih file gambar nota yang valid.');
+      return;
+    }
+
+    const controller = new AbortController();
+    scanControllerRef.current = controller;
+    setScanError(null);
+    setIsScanning(true);
+
+    try {
+      const { imageBase64, mimeType } = await compressImage(file);
+      const response = await fetch('/api/scan-receipt', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({
+          imageBase64,
+          mimeType,
+          categories: CATEGORIES.map(({ id, name }) => ({ id, name })),
+        }),
+      });
+
+      let result: unknown;
+      try {
+        result = await response.json();
+      } catch {
+        throw new Error('Respons pemindaian nota tidak valid.');
+      }
+
+      if (!response.ok) {
+        const message =
+          typeof result === 'object' &&
+          result !== null &&
+          'error' in result &&
+          typeof result.error === 'string'
+            ? result.error
+            : 'Nota gagal dibaca. Silakan coba lagi.';
+        throw new Error(message);
+      }
+
+      if (
+        typeof result !== 'object' ||
+        result === null ||
+        !('amount' in result) ||
+        typeof result.amount !== 'number' ||
+        !Number.isFinite(result.amount) ||
+        result.amount <= 0 ||
+        !('type' in result) ||
+        (result.type !== 'expense' && result.type !== 'income') ||
+        !('date' in result) ||
+        typeof result.date !== 'string' ||
+        !('category' in result) ||
+        typeof result.category !== 'string' ||
+        !('note' in result) ||
+        typeof result.note !== 'string'
+      ) {
+        throw new Error('Detail transaksi dari nota tidak lengkap atau tidak valid.');
+      }
+
+      const matchedCategory = CATEGORIES.find((item) => item.id === result.category);
+      if (!matchedCategory) {
+        throw new Error('Kategori transaksi dari nota tidak dikenali.');
+      }
+
+      setType(result.type);
+      setAmount(
+        new Intl.NumberFormat(currencyOption.locale, {
+          minimumFractionDigits: 0,
+          maximumFractionDigits: currencyOption.fractionDigits,
+        }).format(result.amount)
+      );
+      setDate(result.date);
+      setCategory(matchedCategory.id);
+      setNote(result.note.slice(0, 50));
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') {
+        return;
+      }
+      setScanError(
+        error instanceof Error ? error.message : 'Nota gagal dibaca. Silakan coba lagi.'
+      );
+    } finally {
+      if (scanControllerRef.current === controller) {
+        scanControllerRef.current = null;
+        setIsScanning(false);
+      }
+    }
+  };
+
   return createPortal(
     <div className="fixed inset-0 z-[100] flex items-end justify-center bg-slate-900/35 backdrop-blur-sm dark:bg-black/60">
       <div className="liquid-glass-card max-h-[92vh] w-full max-w-md animate-slide-up overflow-y-auto rounded-t-[32px] !bg-[var(--glass-modal-bg)] p-6 pb-8">
@@ -131,6 +240,50 @@ export const TransactionModal = ({
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
+          <div className="space-y-3">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              onChange={handleReceiptSelected}
+              className="hidden"
+              aria-label="Pilih atau foto nota"
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={isScanning}
+              className="liquid-glass-card flex w-full items-center gap-3 rounded-2xl bg-indigo-50/70 p-4 text-left transition-all active:scale-[0.98] disabled:cursor-wait disabled:opacity-70 dark:bg-indigo-500/10"
+            >
+              <span className="liquid-glass-button flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-indigo-600 dark:text-indigo-300">
+                {isScanning ? (
+                  <LoaderCircle size={21} className="animate-spin" />
+                ) : (
+                  <Camera size={21} />
+                )}
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="text-sm font-bold text-slate-900 dark:text-slate-50">
+                  {isScanning ? 'Membaca detail nota...' : 'Scan Nota Otomatis'}
+                </span>
+                <span className="text-xs text-slate-500 dark:text-slate-400">
+                  {isScanning
+                    ? 'Mohon tunggu sebentar'
+                    : 'Foto atau unggah nota untuk mengisi form'}
+                </span>
+              </span>
+            </button>
+            {scanError && (
+              <p
+                role="alert"
+                className="rounded-xl border border-rose-200/70 bg-rose-50/70 px-3 py-2 text-xs font-medium text-rose-700 dark:border-rose-400/20 dark:bg-rose-950/30 dark:text-rose-300"
+              >
+                {scanError}
+              </p>
+            )}
+          </div>
+
           {/* Type Toggle */}
           <div className="flex rounded-2xl border border-white/80 bg-slate-200/50 p-1 backdrop-blur-md dark:border-white/10 dark:bg-slate-800/60">
             <button
