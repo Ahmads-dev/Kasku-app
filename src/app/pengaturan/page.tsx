@@ -296,7 +296,7 @@ export default function Pengaturan() {
               <Info size={24} />
             </div>
             <div className="flex flex-1 flex-col">
-              <span className="text-sm font-bold text-slate-900 dark:text-slate-50">KasKu v1.2.0</span>
+              <span className="text-sm font-bold text-slate-900 dark:text-slate-50">KasKu v2.0.0</span>
               <p className="mt-1 text-xs font-medium leading-relaxed text-slate-500 dark:text-slate-400">
                 Aplikasi pelacak keuangan pribadi yang cepat, ringan, dan aman. Semua data Anda disimpan secara lokal di perangkat Anda.
               </p>
