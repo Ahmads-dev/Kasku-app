@@ -10,6 +10,13 @@ import {
   getCurrencySymbol,
   type CurrencyOption,
 } from '@/utils/formatCurrency';
+import {
+  ACTIVE_PROFILE_STORAGE_KEY,
+  PROFILES_STORAGE_KEY,
+  PROFILE_CHANGE_EVENT,
+  ensureProfilesInitialized,
+  notifyProfileChange,
+} from '@/lib/profileStorage';
 
 export { formatCurrency, getCurrencySymbol };
 
@@ -28,9 +35,12 @@ export function useCurrency(): UseCurrencyReturn {
 
   useEffect(() => {
     const syncFromStorage = () => {
-      const saved = localStorage.getItem(CURRENCY_STORAGE_KEY);
-      if (saved && CURRENCIES.some((c) => c.code === saved)) {
-        setCurrencyCodeState(saved);
+      const { profiles, activeProfileId } = ensureProfilesInitialized();
+      const active = profiles.find((p) => p.id === activeProfileId);
+      const code = active?.currencyCode;
+      if (code && CURRENCIES.some((c) => c.code === code)) {
+        setCurrencyCodeState(code);
+        localStorage.setItem(CURRENCY_STORAGE_KEY, code);
       } else {
         setCurrencyCodeState(DEFAULT_CURRENCY_CODE);
       }
@@ -39,24 +49,38 @@ export function useCurrency(): UseCurrencyReturn {
     syncFromStorage();
 
     const handleStorage = (e: StorageEvent) => {
-      if (e.key === CURRENCY_STORAGE_KEY) {
+      if (
+        e.key === CURRENCY_STORAGE_KEY ||
+        e.key === PROFILES_STORAGE_KEY ||
+        e.key === ACTIVE_PROFILE_STORAGE_KEY
+      ) {
         syncFromStorage();
       }
     };
 
     window.addEventListener(CURRENCY_CHANGE_EVENT, syncFromStorage);
+    window.addEventListener(PROFILE_CHANGE_EVENT, syncFromStorage);
     window.addEventListener('storage', handleStorage);
     return () => {
       window.removeEventListener(CURRENCY_CHANGE_EVENT, syncFromStorage);
+      window.removeEventListener(PROFILE_CHANGE_EVENT, syncFromStorage);
       window.removeEventListener('storage', handleStorage);
     };
   }, []);
 
   const setCurrencyCode = useCallback((code: string) => {
     if (!CURRENCIES.some((c) => c.code === code)) return;
-    setCurrencyCodeState(code);
+
+    const { profiles, activeProfileId } = ensureProfilesInitialized();
+    const nextProfiles = profiles.map((p) =>
+      p.id === activeProfileId ? { ...p, currencyCode: code } : p
+    );
+
+    localStorage.setItem(PROFILES_STORAGE_KEY, JSON.stringify(nextProfiles));
     localStorage.setItem(CURRENCY_STORAGE_KEY, code);
+    setCurrencyCodeState(code);
     window.dispatchEvent(new Event(CURRENCY_CHANGE_EVENT));
+    notifyProfileChange();
   }, []);
 
   const currencyOption = getCurrencyOption(currencyCode);

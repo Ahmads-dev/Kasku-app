@@ -28,3 +28,14 @@ export interface Category {
   type: TransactionType | 'both';
   color: string;
 }
+
+export type ProfileColorId = 'indigo' | 'emerald' | 'rose' | 'amber' | 'sky' | 'purple';
+
+export interface Profile {
+  id: string;
+  name: string;
+  icon: string;
+  color: ProfileColorId;
+  currencyCode: string;
+  createdAt: number;
+}

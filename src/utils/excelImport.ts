@@ -202,7 +202,10 @@ export function downloadExcelTemplate(): void {
   XLSX.writeFile(workbook, 'kasku-template-transaksi.xlsx');
 }
 
-export function exportTransactionsToExcel(transactions: Transaction[]): void {
+export function exportTransactionsToExcel(
+  transactions: Transaction[],
+  profileName?: string
+): void {
   const rows = transactions.map((t) => {
     const categoryName = CATEGORIES.find((c) => c.id === t.category)?.name ?? t.category;
     return {
@@ -227,6 +230,13 @@ export function exportTransactionsToExcel(transactions: Transaction[]): void {
 
   const workbook = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(workbook, worksheet, 'Transaksi');
-  const today = formatLocalYmd(new Date());
-  XLSX.writeFile(workbook, `KasKu-Backup-${today}.xlsx`);
+  const now = new Date();
+  const yyyyMm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const safeProfile = profileName
+    ? profileName.trim().replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '')
+    : '';
+  const filename = safeProfile
+    ? `KasKu-${safeProfile}-${yyyyMm}.xlsx`
+    : `KasKu-Backup-${formatLocalYmd(now)}.xlsx`;
+  XLSX.writeFile(workbook, filename);
 }

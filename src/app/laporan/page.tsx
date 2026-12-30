@@ -5,6 +5,7 @@ import { useTransactions } from '@/hooks/useTransactions';
 import { useCurrency } from '@/hooks/useCurrency';
 import { CATEGORIES } from '@/constants/categories';
 import { Icon } from '@/components/ui/Icon';
+import { ProfileSwitcherButton } from '@/components/ProfileSwitcherButton';
 import { Transaction, TransactionType } from '@/types';
 import { ChevronLeft, ChevronRight, ArrowUp, ArrowDown } from 'lucide-react';
 import {
@@ -228,9 +229,12 @@ export default function Laporan() {
   return (
     <main className="pb-28">
       <header className="sticky top-0 z-40 bg-[var(--glass-header-bg)] px-6 pb-4 pt-6 backdrop-blur-xl">
-        <h1 className="text-center text-base font-bold tracking-tight text-slate-500 dark:text-slate-400">
-          Laporan Keuangan
-        </h1>
+        <div className="flex items-center justify-between">
+          <h1 className="text-base font-bold tracking-tight text-slate-500 dark:text-slate-400">
+            Laporan Keuangan
+          </h1>
+          <ProfileSwitcherButton />
+        </div>
         <div className="mt-3 flex items-center justify-center gap-6">
           <button
             type="button"

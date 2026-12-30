@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTransactions } from '@/hooks/useTransactions';
 import { useCurrency } from '@/hooks/useCurrency';
 import { TransactionModal } from '@/components/TransactionModal';
+import { ProfileSwitcherButton } from '@/components/ProfileSwitcherButton';
 import { getMonthYear, formatDate } from '@/lib/utils';
 import { CATEGORIES } from '@/constants/categories';
 import { Icon } from '@/components/ui/Icon';
@@ -100,13 +101,16 @@ export default function Dashboard() {
     <main className="pb-28">
       {/* Header & Month Filter */}
       <header className="sticky top-0 z-40 bg-[var(--glass-header-bg)] p-6 backdrop-blur-xl">
-        <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-slate-50">KasKu</h1>
-          <div className="liquid-glass-button flex items-center gap-2 rounded-2xl p-1">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-slate-50">KasKu</h1>
+            <ProfileSwitcherButton />
+          </div>
+          <div className="liquid-glass-button flex shrink-0 items-center gap-1 rounded-2xl p-1">
             <button onClick={() => changeMonth(-1)} className="rounded-xl p-1 text-slate-600 transition-colors hover:bg-white/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white">
-              <ChevronLeft size={20} />
+              <ChevronLeft size={18} />
             </button>
-            <span className="min-w-[100px] text-center text-sm font-bold text-slate-900 dark:text-slate-50">
+            <span className="min-w-[88px] text-center text-xs font-bold text-slate-900 dark:text-slate-50">
               {getMonthYear(currentDate)}
             </span>
             <button
@@ -119,7 +123,7 @@ export default function Dashboard() {
                   : 'text-slate-600 hover:bg-white/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white'
               )}
             >
-              <ChevronRight size={20} />
+              <ChevronRight size={18} />
             </button>
           </div>
         </div>

@@ -4,17 +4,23 @@ import { useState, useRef } from 'react';
 import { useTransactions } from '@/hooks/useTransactions';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useTheme, type ThemeMode } from '@/hooks/useTheme';
+import { useProfiles } from '@/hooks/useProfiles';
+import { getProfileColorOption } from '@/constants/profiles';
 import { CURRENCIES } from '@/utils/formatCurrency';
 import { downloadExcelTemplate, exportTransactionsToExcel, parseExcelTransactions } from '@/utils/excelImport';
 import { TransactionModal } from '@/components/TransactionModal';
-import { Download, Upload, Trash2, Info, ChevronDown, Smartphone, Coins, Sun, Moon, Monitor } from 'lucide-react';
+import { ProfileSwitcherModal } from '@/components/ProfileSwitcherModal';
+import { Icon } from '@/components/ui/Icon';
+import { Download, Upload, Trash2, Info, ChevronDown, ChevronRight, Smartphone, Coins, Sun, Moon, Monitor } from 'lucide-react';
 import { clsx } from 'clsx';
 
 export default function Pengaturan() {
   const { transactions, addTransaction, resetData, mergeTransactions, isMounted } = useTransactions();
   const { currencyCode, setCurrencyCode } = useCurrency();
   const { theme, setTheme } = useTheme();
+  const { activeProfile, profiles } = useProfiles();
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [showPwaGuide, setShowPwaGuide] = useState(false);
   const [excelFeedback, setExcelFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const excelInputRef = useRef<HTMLInputElement>(null);
@@ -22,7 +28,7 @@ export default function Pengaturan() {
   if (!isMounted) return null;
 
   const handleExport = () => {
-    exportTransactionsToExcel(transactions);
+    exportTransactionsToExcel(transactions, activeProfile?.name);
   };
 
   const handleReset = () => {
@@ -76,6 +82,41 @@ export default function Pengaturan() {
       </header>
 
       <div className="space-y-6 px-6">
+        {/* Profile Management Section */}
+        <section className="space-y-4">
+          <h3 className="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Profil Keuangan
+          </h3>
+          <button
+            type="button"
+            onClick={() => setIsProfileModalOpen(true)}
+            className="liquid-glass-card flex w-full items-center gap-4 rounded-2xl p-4 text-left transition-transform active:scale-[0.98]"
+          >
+            <div
+              className={clsx(
+                'flex h-12 w-12 shrink-0 items-center justify-center rounded-xl',
+                getProfileColorOption(activeProfile?.color).badgeClass
+              )}
+            >
+              <Icon name={activeProfile?.icon || 'User'} size={22} />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2">
+                <span className="truncate text-sm font-bold text-slate-900 dark:text-slate-50">
+                  {activeProfile?.name || 'Pribadi'}
+                </span>
+                <span className="rounded-full bg-slate-900/10 px-2 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-white/10 dark:text-slate-300">
+                  {profiles.length} Profil
+                </span>
+              </div>
+              <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                Ketuk untuk ganti, buat, ubah nama, atau hapus profil
+              </span>
+            </div>
+            <ChevronRight size={18} className="shrink-0 text-slate-400 dark:text-slate-500" />
+          </button>
+        </section>
+
         {/* Appearance & Theme Section */}
         <section className="space-y-4">
           <h3 className="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
@@ -309,6 +350,11 @@ export default function Pengaturan() {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onSave={addTransaction}
+      />
+
+      <ProfileSwitcherModal
+        isOpen={isProfileModalOpen}
+        onClose={() => setIsProfileModalOpen(false)}
       />
     </main>
   );
