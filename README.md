@@ -1,42 +1,68 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# KasKu — Aplikasi Pencatatan Keuangan Pribadi & Keluarga
 
-## Getting Started
+**KasKu** adalah aplikasi web pencatatan pemasukan dan pengeluaran yang simpel, ringan, dan nyaman digunakan sehari-hari. Aplikasi ini bisa langsung dipasang di layar utama HP (*PWA*) tanpa perlu repot daftar akun atau login. Semua catatan keuangan tersimpan langsung di perangkat Anda sendiri, sehingga privasi tetap aman terjaga.
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Fitur Utama
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **Multi-Profil (Multi-Akun):** Pisahkan catatan keuangan pribadi dengan keuangan keluarga atau usaha kecil dalam satu aplikasi agar saldo dan laporan tidak saling tercampur.
+- **Scan Struk Otomatis (AI):** Cukup foto struk belanja, sistem AI (Gemini) akan membantu membaca dan mengisi detail transaksi secara otomatis.
+- **Multi-Mata Uang:** Mendukung pencatatan dalam berbagai mata uang (termasuk **IDR** dan **EGP**).
+- **Laporan & Analitik Arus Kas:** Pantau ringkasan pemasukan, pengeluaran, dan sisa saldo bulanan lewat tampilan grafik dan kategori yang jelas.
+- **Ekspor & Impor Excel:** Cadangkan (*backup*) atau olah data transaksi kapan saja ke file Excel (`.xlsx`) sesuai profil yang sedang aktif.
+- **Tampilan Modern & Nyaman:** Desain *Liquid Glass* yang mendukung *Mode Terang (Light Mode)* dan *Mode Gelap (Dark Mode)* serta responsif di layar HP.
+- **Privasi Terjaga:** Semua data transaksi disimpan secara lokal di browser perangkat masing-masing (`localStorage`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Cara Menggunakan
 
-## Learn More
+1. Buka aplikasi **KasKu** di browser HP atau laptop Anda.
+2. *(Opsional)* Tambahkan ke layar utama HP (*Add to Home Screen*) agar bisa dibuka cepat seperti aplikasi bawaan.
+3. Buat atau pilih profil keuangan sesuai kebutuhan (misalnya **Pribadi** atau **Keuangan Keluarga**).
+4. Mulai catat pemasukan dan pengeluaran secara manual, atau gunakan fitur **Scan Struk** agar lebih praktis.
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Riwayat Pembaruan (Changelog)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### `v2.10` (Terbaru — Desember 2026)
+- **Fitur Multi-Profile / Multi-Akun:** Pengguna kini bisa membuat lebih dari satu profil arus kas terpisah (misalnya *Pribadi* dan *Keuangan Keluarga*) tanpa saling mencampur data.
+- **Perbaikan Tampilan Header Mobile:** Posisi logo **KasKu**, tombol ganti profil (*Profile Switcher*), dan pemilih bulan (*Month Selector*) dirapikan menjadi 2 baris di layar HP agar tidak saling bertumpuk.
+- **Migrasi Data Otomatis:** Data pengguna lama otomatis aman masuk ke profil default *Pribadi*.
 
-## Deploy on Vercel
+### `v2.0.0` (Desember 2026)
+- **Rilis Publik & Redesign UI *Liquid Glass*:** Tampilan baru yang lebih modern dengan dukungan *Light Mode* dan *Dark Mode*.
+- **Fitur AI Receipt Scanning:** Integrasi pemindaian foto struk belanja otomatis menggunakan AI (Gemini).
+- **Dukungan Multi-Mata Uang:** Penambahan pilihan mata uang asing termasuk **IDR** dan **EGP**.
+- **Penyempurnaan UX & Validasi:** Perbaikan animasi transisi menu/modal agar tidak tertutup navigasi bawah, serta pembatasan agar tidak bisa memasukkan transaksi di bulan mendatang.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### `v1.0.0` (Rilis Awal)
+- Aplikasi pencatatan keuangan pribadi berbasis web (PWA) dengan penyimpanan lokal (`localStorage`).
+- Fitur dasar catat pemasukan/pengeluaran, ringkasan saldo bulanan, analitik arus kas, serta *Export/Import* file Excel.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
 
-## Changelog
+## Untuk Developer (Menjalankan Secara Lokal)
 
-### v2.10
-- **Multi-Profile / Multi-Akun:** Dukungan pengelolaan lebih dari satu profil arus kas terpisah dalam satu aplikasi (misal: *Pribadi* dan *Keuangan Keluarga*).
-- **Perbaikan Layout Header Mobile:** Merapikan posisi logo, tombol *Profile Switcher*, dan *Month Selector* menjadi 2 baris agar tidak saling bertumpuk di layar sempit.
+**Teknologi utama:** Next.js, TypeScript, Tailwind CSS, dan Gemini API.
+
+1. Clone repository ini dan masuk ke folder proyek:
+   ```bash
+   git clone https://github.com/Ahmads-dev/Kasku-app.git
+   cd Kasku-app
+   ```
+2. Install dependensi:
+   ```bash
+   npm install
+   ```
+3. Buat file `.env.local` di root folder `Kasku-app` dan isi API key Gemini:
+   ```env
+   GEMINI_API_KEY=your_gemini_api_key_here
+   ```
+4. Jalankan server pengembangan:
+   ```bash
+   npm run dev
+   ```
+5. Buka `http://localhost:3000` di browser.
