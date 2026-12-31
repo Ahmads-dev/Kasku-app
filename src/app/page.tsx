@@ -101,12 +101,12 @@ export default function Dashboard() {
     <main className="pb-28">
       {/* Header & Month Filter */}
       <header className="sticky top-0 z-40 bg-[var(--glass-header-bg)] p-6 backdrop-blur-xl">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-slate-50">KasKu</h1>
-            <ProfileSwitcherButton />
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+          <div className="flex min-w-0 items-center justify-between gap-3 sm:justify-start">
+            <h1 className="shrink-0 text-2xl font-black tracking-tight text-slate-900 dark:text-slate-50">KasKu</h1>
+            <ProfileSwitcherButton className="min-w-0 shrink-0" />
           </div>
-          <div className="liquid-glass-button flex shrink-0 items-center gap-1 rounded-2xl p-1">
+          <div className="liquid-glass-button flex w-full items-center justify-between gap-1 rounded-2xl p-1 sm:w-auto sm:shrink-0 sm:justify-center">
             <button onClick={() => changeMonth(-1)} className="rounded-xl p-1 text-slate-600 transition-colors hover:bg-white/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white">
               <ChevronLeft size={18} />
             </button>

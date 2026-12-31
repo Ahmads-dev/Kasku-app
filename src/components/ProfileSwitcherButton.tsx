@@ -35,7 +35,7 @@ export const ProfileSwitcherButton = ({ className }: { className?: string }) => 
         >
           <Icon name={activeProfile.icon} size={13} />
         </span>
-        <span className="max-w-[96px] truncate text-xs font-bold text-slate-900 dark:text-slate-50">
+        <span className="max-w-[140px] truncate text-xs font-bold text-slate-900 dark:text-slate-50">
           {activeProfile.name}
         </span>
         <ChevronDown
